@@ -3,6 +3,10 @@
 
 #include "OpenGL_ES2.h"
 
+#ifdef AGK_HTML5
+	#include <emscripten/html5.h>
+#endif
+
 #ifndef GL_DEPTH_COMPONENT24
 	#define GL_DEPTH_COMPONENT24 0x81A6
 #endif
@@ -839,6 +843,11 @@ void OpenGLES2Renderer::LosingFocus()
 
 int OpenGLES2Renderer::Setup()
 {
+#ifdef AGK_HTML5
+	EMSCRIPTEN_WEBGL_CONTEXT_HANDLE context = emscripten_webgl_get_current_context();
+	if ( context ) m_iSupportsDepthTexture = emscripten_webgl_enable_extension( context, "WEBGL_depth_texture" ) == EM_TRUE;
+#endif
+
     glGetIntegerv(GL_MAX_TEXTURE_SIZE, &m_iMaxTextureSize);
     
     const char* extensions = (const char*) glGetString( GL_EXTENSIONS );
